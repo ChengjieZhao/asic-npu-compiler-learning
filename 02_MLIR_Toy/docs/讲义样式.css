@@ -1,0 +1,15 @@
+@page { size: A4; margin: 18mm 19mm; }
+html { color: #222d38; background: white; }
+body { font: 10.5pt/1.64 "Noto Sans CJK SC", sans-serif; }
+header { border-bottom: 2px solid #365c76; margin-bottom: 1.2em; padding-bottom: .8em; }
+header h1 { font-size: 27pt; margin: .2em 0; }
+.subtitle { color: #4e6576; margin: 0; }
+h1, h2, h3 { color: #24465f; break-after: avoid; line-height: 1.35; }
+h1 { font-size: 18pt; margin-top: 1.2em; }
+h2 { font-size: 13.5pt; }
+pre { font: 8.8pt/1.5 "Noto Sans Mono CJK SC", monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #eef3f7; padding: 9pt; break-inside: avoid; }
+code { font-family: "Noto Sans Mono CJK SC", monospace; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+tr { break-inside: avoid; }
+th, td { border-bottom: 1px solid #b9c9d5; padding: 5pt; text-align: left; vertical-align: top; }
+a { color: #225784; }

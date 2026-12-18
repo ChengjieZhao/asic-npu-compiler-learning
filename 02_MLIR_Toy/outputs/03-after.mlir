@@ -1,0 +1,13 @@
+module {
+  toy.func @transform(%arg0: tensor<*xf64>, %arg1: tensor<*xf64>) -> tensor<*xf64> {
+    %0 = toy.mul %arg0, %arg1 : tensor<*xf64>
+    toy.return %0 : tensor<*xf64>
+  }
+  toy.func @main() {
+    %0 = toy.constant dense<[[1.000000e+00, 2.000000e+00, 3.000000e+00], [4.000000e+00, 5.000000e+00, 6.000000e+00]]> : tensor<2x3xf64>
+    %1 = toy.constant dense<[[1.000000e+01, 2.000000e+01, 3.000000e+01], [4.000000e+01, 5.000000e+01, 6.000000e+01]]> : tensor<2x3xf64>
+    %2 = toy.generic_call @transform(%0, %1) : (tensor<2x3xf64>, tensor<2x3xf64>) -> tensor<*xf64>
+    toy.print %2 : tensor<*xf64>
+    toy.return
+  }
+}

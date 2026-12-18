@@ -1,0 +1,31 @@
+  Module:
+    Function 
+      Proto 'transform' @examples/pipeline.toy:1:1
+      Params: [a, b]
+      Block {
+        Return
+          BinOp: * @examples/pipeline.toy:2:36
+            Call 'transpose' [ @examples/pipeline.toy:2:10
+              Call 'transpose' [ @examples/pipeline.toy:2:20
+                var: a @examples/pipeline.toy:2:30
+              ]
+            ]
+            var: b @examples/pipeline.toy:2:36
+      } // Block
+    Function 
+      Proto 'main' @examples/pipeline.toy:5:1
+      Params: []
+      Block {
+        VarDecl a<> @examples/pipeline.toy:6:3
+          Literal: <2, 3>[ <3>[ 1.000000e+00, 2.000000e+00, 3.000000e+00], <3>[ 4.000000e+00, 5.000000e+00, 6.000000e+00]] @examples/pipeline.toy:6:11
+        VarDecl b<> @examples/pipeline.toy:7:3
+          Literal: <2, 3>[ <3>[ 1.000000e+01, 2.000000e+01, 3.000000e+01], <3>[ 4.000000e+01, 5.000000e+01, 6.000000e+01]] @examples/pipeline.toy:7:11
+        VarDecl result<> @examples/pipeline.toy:8:3
+          Call 'transform' [ @examples/pipeline.toy:8:16
+            var: a @examples/pipeline.toy:8:26
+            var: b @examples/pipeline.toy:8:29
+          ]
+        Print [ @examples/pipeline.toy:9:3
+          var: result @examples/pipeline.toy:9:9
+        ]
+      } // Block

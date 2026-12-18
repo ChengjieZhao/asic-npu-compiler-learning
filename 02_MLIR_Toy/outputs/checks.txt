@@ -1,0 +1,7 @@
+PASS Ch1 AST has function and transpose
+PASS Ch2 Toy call has unranked result
+PASS Ch3 removes two transposes and retains multiply
+PASS Ch4 inlines transform and infers the multiply result type
+PASS Ch5 lowers multiply while keeping Toy print
+PASS Ch6 emits LLVM dialect and LLVM IR
+PASS Ch6 JIT prints the expected 2 x 3 matrix

@@ -1,0 +1,15 @@
+digraph Toy {
+  graph [bgcolor="white", pad=0.25, rankdir=TB, ranksep=0.32];
+  node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#55738B", fontname="Noto Sans CJK SC", fontsize=12, margin="0.20,0.10"];
+  edge [color="#536C80"];
+  source [label="pipeline.toy\n两个 2×3 张量 → transform → print"];
+  ast [label="Ch1 · AST\nReturn → Binary * → transpose 调用与变量"];
+  toy [label="Ch2 · Toy MLIR\nconstant、generic_call 与无秩张量"];
+  rewrite [label="Ch3 · Canonicalizer\n消除两次 transpose，保留乘法和调用"];
+  shape [label="Ch4 · Toy MLIR\n内联 → 形状推导 → 清理\nmain 中乘法结果为 tensor<2x3xf64>"];
+  affine [label="Ch5 · Partial lowering\nAffine 循环 + Arith 标量计算 + MemRef 缓冲区\n保留 toy.print"];
+  dialect [label="Ch6 · LLVM dialect\n控制流、地址计算、printf"];
+  ir [label="Ch6 · LLVM IR\n基本块、load / fmul / store"];
+  jit [label="Ch6 · x86-64 CPU JIT\n10   40   90\n160  250  360",fillcolor="#DFF1E5",color="#44795A"];
+  source -> ast -> toy -> rewrite -> shape -> affine -> dialect -> ir -> jit;
+}
