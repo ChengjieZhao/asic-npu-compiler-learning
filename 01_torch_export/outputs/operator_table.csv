@@ -1,0 +1,13 @@
+﻿图,节点名称,节点类型,算子名称,输入节点,下游节点,输出形状,数据类型,节点身份,State Dict 键,节点实参,关键字实参
+静态,p_0_weight,placeholder,,,linear,"(3, 4)",torch.float32,模型参数,0.weight,(),{}
+静态,p_0_bias,placeholder,,,linear,"(3,)",torch.float32,模型参数,0.bias,(),{}
+静态,input,placeholder,,,linear,"(2, 4)",torch.float32,用户输入,,(),{}
+静态,linear,call_function,aten.linear.default,"input, p_0_weight, p_0_bias",relu,"(2, 3)",torch.float32,计算算子,,"(input, p_0_weight, p_0_bias)",{}
+静态,relu,call_function,aten.relu.default,linear,output,"(2, 3)",torch.float32,计算算子,,"(linear,)",{}
+静态,output,output,,relu,,"(2, 3)",torch.float32,输出,,"((relu,),)",{}
+动态,p_0_weight,placeholder,,,linear,"(3, 4)",torch.float32,模型参数,0.weight,(),{}
+动态,p_0_bias,placeholder,,,linear,"(3,)",torch.float32,模型参数,0.bias,(),{}
+动态,input,placeholder,,,linear,"(s31, 4)",torch.float32,用户输入,,(),{}
+动态,linear,call_function,aten.linear.default,"input, p_0_weight, p_0_bias",relu,"(s31, 3)",torch.float32,计算算子,,"(input, p_0_weight, p_0_bias)",{}
+动态,relu,call_function,aten.relu.default,linear,output,"(s31, 3)",torch.float32,计算算子,,"(linear,)",{}
+动态,output,output,,relu,,"(s31, 3)",torch.float32,输出,,"((relu,),)",{}

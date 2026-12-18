@@ -1,0 +1,17 @@
+静态 Graph Signature
+# inputs
+p_0_weight: PARAMETER target='0.weight'
+p_0_bias: PARAMETER target='0.bias'
+input: USER_INPUT
+
+# outputs
+relu: USER_OUTPUT
+
+动态 Graph Signature
+# inputs
+p_0_weight: PARAMETER target='0.weight'
+p_0_bias: PARAMETER target='0.bias'
+input: USER_INPUT
+
+# outputs
+relu: USER_OUTPUT

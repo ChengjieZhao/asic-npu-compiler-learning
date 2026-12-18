@@ -1,0 +1,59 @@
+ExportedProgram（带形状和类型注解）
+ExportedProgram:
+    class GraphModule(torch.nn.Module):
+        def forward(self, p_0_weight: "f32[3, 4]", p_0_bias: "f32[3]", input: "f32[s31, 4]"):
+            input_1 = input
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+            linear: "f32[s31, 3]" = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/activation.py:143 in forward, code: return F.relu(input, inplace=self.inplace)
+            relu: "f32[s31, 3]" = torch.ops.aten.relu.default(linear);  linear = None
+            return (relu,)
+
+Graph signature:
+    # inputs
+    p_0_weight: PARAMETER target='0.weight'
+    p_0_bias: PARAMETER target='0.bias'
+    input: USER_INPUT
+
+    # outputs
+    relu: USER_OUTPUT
+
+Range constraints: {s31: VR[2, 8]}
+
+完整 FX 计算图
+graph():
+    %p_0_weight : [num_users=1] = placeholder[target=p_0_weight]
+    %p_0_bias : [num_users=1] = placeholder[target=p_0_bias]
+    %input : [num_users=1] = placeholder[target=input]
+    %linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%input, %p_0_weight, %p_0_bias), kwargs = {})
+    %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%linear,), kwargs = {})
+    return (relu,)
+
+Graph Module 代码
+def forward(self, p_0_weight, p_0_bias, input):
+    input_1 = input
+    linear = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+    relu = torch.ops.aten.relu.default(linear);  linear = None
+    return (relu,)
+
+Graph Signature
+# inputs
+p_0_weight: PARAMETER target='0.weight'
+p_0_bias: PARAMETER target='0.bias'
+input: USER_INPUT
+
+# outputs
+relu: USER_OUTPUT
+
+State Dict
+0.weight｜形状=(3, 4)｜类型=torch.float32
+tensor([[ 0.3822693,  0.4150040, -0.1171362,  0.4593056],
+        [-0.1095518,  0.1008953, -0.2434275,  0.2936413],
+        [ 0.4407715, -0.3668141,  0.4345981,  0.0935796]])
+0.bias｜形状=(3,)｜类型=torch.float32
+tensor([0.3694044, 0.0677153, 0.2410941])
+
+Range Constraints
+{s31: VR[2, 8]}

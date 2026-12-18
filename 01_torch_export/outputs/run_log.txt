@@ -1,0 +1,235 @@
+环境
+系统 = Debian GNU/Linux 13 (trixie)（x86_64）
+Python = 3.12.14
+PyTorch = 2.10.0+cpu
+Graphviz = dot - graphviz version 2.42.4 (0)
+
+实验 1｜原始模型（CPU，种子 42，单线程）
+Sequential(
+  (0): Linear(in_features=4, out_features=3, bias=True)
+  (1): ReLU()
+)
+输入 x (2, 4)
+tensor([[-1.2283967,  0.5294111,  1.2211014,  0.1510914],
+        [-0.3318898, -0.4784945, -0.2630537, -0.1785543]])
+权重 W (3, 4)
+tensor([[ 0.3822693,  0.4150040, -0.1171362,  0.4593056],
+        [-0.1095518,  0.1008953, -0.2434275,  0.2936413],
+        [ 0.4407715, -0.3668141,  0.4345981,  0.0935796]])
+偏置 b (3,)
+tensor([0.3694044, 0.0677153, 0.2410941])
+中间值 Linear(x) (2, 3)
+tensor([[ 0.0458958,  0.0028205,  0.0502838],
+        [-0.0072418,  0.0674001,  0.1392933]])
+最终输出 ReLU(Linear(x)) (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+
+实验 2｜静态导出
+ExportedProgram（带形状和类型注解）
+ExportedProgram:
+    class GraphModule(torch.nn.Module):
+        def forward(self, p_0_weight: "f32[3, 4]", p_0_bias: "f32[3]", input: "f32[2, 4]"):
+            input_1 = input
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+            linear: "f32[2, 3]" = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/activation.py:143 in forward, code: return F.relu(input, inplace=self.inplace)
+            relu: "f32[2, 3]" = torch.ops.aten.relu.default(linear);  linear = None
+            return (relu,)
+
+Graph signature:
+    # inputs
+    p_0_weight: PARAMETER target='0.weight'
+    p_0_bias: PARAMETER target='0.bias'
+    input: USER_INPUT
+
+    # outputs
+    relu: USER_OUTPUT
+
+Range constraints: {}
+
+完整 FX 计算图
+graph():
+    %p_0_weight : [num_users=1] = placeholder[target=p_0_weight]
+    %p_0_bias : [num_users=1] = placeholder[target=p_0_bias]
+    %input : [num_users=1] = placeholder[target=input]
+    %linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%input, %p_0_weight, %p_0_bias), kwargs = {})
+    %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%linear,), kwargs = {})
+    return (relu,)
+
+Graph Module 代码
+def forward(self, p_0_weight, p_0_bias, input):
+    input_1 = input
+    linear = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+    relu = torch.ops.aten.relu.default(linear);  linear = None
+    return (relu,)
+
+Graph Signature
+# inputs
+p_0_weight: PARAMETER target='0.weight'
+p_0_bias: PARAMETER target='0.bias'
+input: USER_INPUT
+
+# outputs
+relu: USER_OUTPUT
+
+State Dict
+0.weight｜形状=(3, 4)｜类型=torch.float32
+tensor([[ 0.3822693,  0.4150040, -0.1171362,  0.4593056],
+        [-0.1095518,  0.1008953, -0.2434275,  0.2936413],
+        [ 0.4407715, -0.3668141,  0.4345981,  0.0935796]])
+0.bias｜形状=(3,)｜类型=torch.float32
+tensor([0.3694044, 0.0677153, 0.2410941])
+
+Range Constraints
+{}
+
+实验 3｜从静态图提取 6 个节点，已生成 CSV 和 PNG
+
+[实验 4｜静态 Batch=2]
+原始输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+导出输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+torch.allclose = True（rtol=1e-05, atol=1e-08）
+最大绝对误差 = 0
+
+实验 5｜静态与动态输入测试
+
+[实验 5｜静态 Batch=4]
+实际输入形状 = (4, 4)
+AssertionError: Guard failed: input.size()[0] == 2
+形状拒绝符合预期 = True
+
+实验 5｜动态导出
+ExportedProgram（带形状和类型注解）
+ExportedProgram:
+    class GraphModule(torch.nn.Module):
+        def forward(self, p_0_weight: "f32[3, 4]", p_0_bias: "f32[3]", input: "f32[s31, 4]"):
+            input_1 = input
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+            linear: "f32[s31, 3]" = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+
+            # File: /workspace/01_torch_export/.venv/lib/python3.12/site-packages/torch/nn/modules/activation.py:143 in forward, code: return F.relu(input, inplace=self.inplace)
+            relu: "f32[s31, 3]" = torch.ops.aten.relu.default(linear);  linear = None
+            return (relu,)
+
+Graph signature:
+    # inputs
+    p_0_weight: PARAMETER target='0.weight'
+    p_0_bias: PARAMETER target='0.bias'
+    input: USER_INPUT
+
+    # outputs
+    relu: USER_OUTPUT
+
+Range constraints: {s31: VR[2, 8]}
+
+完整 FX 计算图
+graph():
+    %p_0_weight : [num_users=1] = placeholder[target=p_0_weight]
+    %p_0_bias : [num_users=1] = placeholder[target=p_0_bias]
+    %input : [num_users=1] = placeholder[target=input]
+    %linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%input, %p_0_weight, %p_0_bias), kwargs = {})
+    %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%linear,), kwargs = {})
+    return (relu,)
+
+Graph Module 代码
+def forward(self, p_0_weight, p_0_bias, input):
+    input_1 = input
+    linear = torch.ops.aten.linear.default(input_1, p_0_weight, p_0_bias);  input_1 = p_0_weight = p_0_bias = None
+    relu = torch.ops.aten.relu.default(linear);  linear = None
+    return (relu,)
+
+Graph Signature
+# inputs
+p_0_weight: PARAMETER target='0.weight'
+p_0_bias: PARAMETER target='0.bias'
+input: USER_INPUT
+
+# outputs
+relu: USER_OUTPUT
+
+State Dict
+0.weight｜形状=(3, 4)｜类型=torch.float32
+tensor([[ 0.3822693,  0.4150040, -0.1171362,  0.4593056],
+        [-0.1095518,  0.1008953, -0.2434275,  0.2936413],
+        [ 0.4407715, -0.3668141,  0.4345981,  0.0935796]])
+0.bias｜形状=(3,)｜类型=torch.float32
+tensor([0.3694044, 0.0677153, 0.2410941])
+
+Range Constraints
+{s31: VR[2, 8]}
+
+[实验 5｜动态 Batch=2]
+原始输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+导出输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+torch.allclose = True（rtol=1e-05, atol=1e-08）
+最大绝对误差 = 0
+
+[实验 5｜动态 Batch=4]
+原始输出 (4, 3)
+tensor([[0.0000000, 0.0982529, 0.2539105],
+        [1.3483815, 0.1048607, 0.7252023],
+        [0.0000000, 0.0000000, 1.3086557],
+        [0.0000000, 0.0000000, 1.2505245]])
+导出输出 (4, 3)
+tensor([[0.0000000, 0.0982529, 0.2539105],
+        [1.3483815, 0.1048607, 0.7252023],
+        [0.0000000, 0.0000000, 1.3086557],
+        [0.0000000, 0.0000000, 1.2505245]])
+torch.allclose = True（rtol=1e-05, atol=1e-08）
+最大绝对误差 = 0
+
+[实验 5｜动态 Batch=8]
+原始输出 (8, 3)
+tensor([[0.0000000, 0.1975568, 0.1409732],
+        [0.0000000, 0.0000000, 1.0934500],
+        [0.0000000, 0.0396375, 0.1986050],
+        [0.0000000, 0.0000000, 1.2655711],
+        [1.7171630, 0.7052108, 0.0942418],
+        [0.2519903, 0.0000000, 0.1600877],
+        [0.0000000, 0.0240137, 0.1970143],
+        [0.0000000, 0.0000000, 0.0000000]])
+导出输出 (8, 3)
+tensor([[0.0000000, 0.1975568, 0.1409732],
+        [0.0000000, 0.0000000, 1.0934500],
+        [0.0000000, 0.0396375, 0.1986050],
+        [0.0000000, 0.0000000, 1.2655711],
+        [1.7171630, 0.7052108, 0.0942418],
+        [0.2519903, 0.0000000, 0.1600877],
+        [0.0000000, 0.0240137, 0.1970143],
+        [0.0000000, 0.0000000, 0.0000000]])
+torch.allclose = True（rtol=1e-05, atol=1e-08）
+最大绝对误差 = 0
+
+[实验 5｜动态 Batch=9]
+实际输入形状 = (9, 4)
+AssertionError: Guard failed: input.size()[0] <= 8
+形状拒绝符合预期 = True
+
+实验 6｜加载警告
+UserWarning: The given buffer is not writable, and PyTorch does not support non-writable tensors. This means you can write to the underlying (supposedly non-writable) buffer using the tensor. You may want to copy the buffer to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_new.cpp:1581.)
+
+[实验 6｜静态 .pt2 重新加载 Batch=2]
+原始输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+导出输出 (2, 3)
+tensor([[0.0458958, 0.0028205, 0.0502838],
+        [0.0000000, 0.0674001, 0.1392933]])
+torch.allclose = True（rtol=1e-05, atol=1e-08）
+最大绝对误差 = 0
+
+模型文件 = exported_model.pt2，大小 = 8808 字节
+
+验收｜7/7 项数值及形状检查通过
