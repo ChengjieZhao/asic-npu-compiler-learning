@@ -1,5 +1,7 @@
 # 02 · MLIR Toy Tutorial（Chapter 1–6）
 
+[三个对照实验与实测结果](experiments/README.md)
+
 在 Codex 云端 Linux 上构建官方 Toy 的六个独立驱动，用同一个逐元素乘法程序走完 AST、Toy dialect、优化、Affine 循环、LLVM IR 和 CPU JIT。示例输入见 [pipeline.toy](examples/pipeline.toy)。
 
 - [中文学习讲义 PDF](docs/学习讲义.pdf) · [Markdown 源稿](docs/学习讲义.md)

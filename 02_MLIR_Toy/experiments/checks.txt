@@ -1,0 +1,9 @@
+PASS add operator from AST to LLVM dialect
+PASS original-raw: 2 transposes and addition
+PASS disabled-raw: 2 transposes and addition
+PASS original: 0 transposes and addition
+PASS disabled: 2 transposes and addition
+PASS 2x3xf64 buffers, inner loop and addition
+PASS 2x3xf64 JIT output
+PASS 2x4xf64 buffers, inner loop and addition
+PASS 2x4xf64 JIT output
