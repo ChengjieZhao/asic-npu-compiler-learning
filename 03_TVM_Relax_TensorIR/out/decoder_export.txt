@@ -1,0 +1,118 @@
+ExportedProgram:
+    class GraphModule(torch.nn.Module):
+        def forward(self, x: "f32[1, 3, 4]", w: "f32[7, 4, 4]", c: "f32[1, 1, 3, 1]", s: "f32[1, 1, 3, 1]", mask: "f32[3, 3]"):
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:14 in forward, code: h = norm(x)  # 注意力前归一化
+            mul: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(x, x)
+            mean: "f32[1, 3, 1]" = torch.ops.aten.mean.dim(mul, [-1], True);  mul = None
+            add: "f32[1, 3, 1]" = torch.ops.aten.add.Tensor(mean, 1e-05);  mean = None
+            rsqrt: "f32[1, 3, 1]" = torch.ops.aten.rsqrt.default(add);  add = None
+            mul_1: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(x, rsqrt);  rsqrt = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:18 in forward, code: q = rotate(project(w[0]), c, s)  # 查询带位置
+            select: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 0)
+            matmul: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_1, select);  select = None
+            reshape: "f32[1, 3, 2, 2]" = torch.ops.aten.reshape.default(matmul, [1, 3, 2, 2]);  matmul = None
+            transpose: "f32[1, 2, 3, 2]" = torch.ops.aten.transpose.int(reshape, 1, 2);  reshape = None
+            slice_1: "f32[1, 2, 3, 1]" = torch.ops.aten.slice.Tensor(transpose, 3, 0, 1)
+            slice_2: "f32[1, 2, 3, 1]" = torch.ops.aten.slice.Tensor(transpose, 3, 1, 9223372036854775807);  transpose = None
+            mul_2: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_1, c)
+            mul_3: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_2, s)
+            sub: "f32[1, 2, 3, 1]" = torch.ops.aten.sub.Tensor(mul_2, mul_3);  mul_2 = mul_3 = None
+            mul_4: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_1, s);  slice_1 = None
+            mul_5: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_2, c);  slice_2 = None
+            add_1: "f32[1, 2, 3, 1]" = torch.ops.aten.add.Tensor(mul_4, mul_5);  mul_4 = mul_5 = None
+            cat: "f32[1, 2, 3, 2]" = torch.ops.aten.cat.default([sub, add_1], -1);  sub = add_1 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:19 in forward, code: k = rotate(project(w[1]), c, s)  # 键带位置
+            select_1: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 1)
+            matmul_1: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_1, select_1);  select_1 = None
+            reshape_1: "f32[1, 3, 2, 2]" = torch.ops.aten.reshape.default(matmul_1, [1, 3, 2, 2]);  matmul_1 = None
+            transpose_1: "f32[1, 2, 3, 2]" = torch.ops.aten.transpose.int(reshape_1, 1, 2);  reshape_1 = None
+            slice_3: "f32[1, 2, 3, 1]" = torch.ops.aten.slice.Tensor(transpose_1, 3, 0, 1)
+            slice_4: "f32[1, 2, 3, 1]" = torch.ops.aten.slice.Tensor(transpose_1, 3, 1, 9223372036854775807);  transpose_1 = None
+            mul_6: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_3, c)
+            mul_7: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_4, s)
+            sub_1: "f32[1, 2, 3, 1]" = torch.ops.aten.sub.Tensor(mul_6, mul_7);  mul_6 = mul_7 = None
+            mul_8: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_3, s);  slice_3 = s = None
+            mul_9: "f32[1, 2, 3, 1]" = torch.ops.aten.mul.Tensor(slice_4, c);  slice_4 = c = None
+            add_2: "f32[1, 2, 3, 1]" = torch.ops.aten.add.Tensor(mul_8, mul_9);  mul_8 = mul_9 = None
+            cat_1: "f32[1, 2, 3, 2]" = torch.ops.aten.cat.default([sub_1, add_2], -1);  sub_1 = add_2 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:20 in forward, code: v = project(w[2])  # 值保持原坐标
+            select_2: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 2)
+            matmul_2: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_1, select_2);  select_2 = None
+            reshape_2: "f32[1, 3, 2, 2]" = torch.ops.aten.reshape.default(matmul_2, [1, 3, 2, 2]);  matmul_2 = None
+            transpose_2: "f32[1, 2, 3, 2]" = torch.ops.aten.transpose.int(reshape_2, 1, 2);  reshape_2 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:21 in forward, code: score = (q @ k.transpose(-1,-2)) / (2**0.5)  # 每一对位置的相似度
+            transpose_3: "f32[1, 2, 2, 3]" = torch.ops.aten.transpose.int(cat_1, -1, -2)
+            matmul_3: "f32[1, 2, 3, 3]" = torch.ops.aten.matmul.default(cat, transpose_3);  transpose_3 = None
+            div: "f32[1, 2, 3, 3]" = torch.ops.aten.div.Tensor(matmul_3, 1.4142135623730951);  matmul_3 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:22 in forward, code: prob = torch.softmax(score + mask, -1)  # 每行归一成概率
+            add_3: "f32[1, 2, 3, 3]" = torch.ops.aten.add.Tensor(div, mask);  mask = None
+            softmax: "f32[1, 2, 3, 3]" = torch.ops.aten.softmax.int(add_3, -1);  add_3 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:23 in forward, code: ctx = prob @ v  # 用概率加权值
+            matmul_4: "f32[1, 2, 3, 2]" = torch.ops.aten.matmul.default(softmax, transpose_2)
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:24 in forward, code: merged = ctx.transpose(1,2).reshape(1,3,4)  # 同一位置的头拼回一行
+            transpose_4: "f32[1, 3, 2, 2]" = torch.ops.aten.transpose.int(matmul_4, 1, 2)
+            reshape_3: "f32[1, 3, 4]" = torch.ops.aten.reshape.default(transpose_4, [1, 3, 4]);  transpose_4 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:25 in forward, code: r = x + merged @ w[3]  # 输出投影和残差
+            select_3: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 3)
+            matmul_5: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(reshape_3, select_3);  select_3 = None
+            add_4: "f32[1, 3, 4]" = torch.ops.aten.add.Tensor(x, matmul_5);  x = matmul_5 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:26 in forward, code: t = norm(r)  # 第二次归一化
+            mul_10: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(add_4, add_4)
+            mean_1: "f32[1, 3, 1]" = torch.ops.aten.mean.dim(mul_10, [-1], True);  mul_10 = None
+            add_5: "f32[1, 3, 1]" = torch.ops.aten.add.Tensor(mean_1, 1e-05);  mean_1 = None
+            rsqrt_1: "f32[1, 3, 1]" = torch.ops.aten.rsqrt.default(add_5);  add_5 = None
+            mul_11: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(add_4, rsqrt_1);  rsqrt_1 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:27 in forward, code: gate = t @ w[4]  # 门控支路
+            select_4: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 4)
+            matmul_6: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_11, select_4);  select_4 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:28 in forward, code: up = t @ w[5]  # 内容支路
+            select_5: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 5)
+            matmul_7: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_11, select_5);  select_5 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:29 in forward, code: mix = gate * torch.sigmoid(gate) * up  # SwiGLU
+            sigmoid: "f32[1, 3, 4]" = torch.ops.aten.sigmoid.default(matmul_6)
+            mul_12: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(matmul_6, sigmoid);  sigmoid = None
+            mul_13: "f32[1, 3, 4]" = torch.ops.aten.mul.Tensor(mul_12, matmul_7);  mul_12 = None
+
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/decoder.py:30 in forward, code: y = r + mix @ w[6]  # 下投影和第二条残差
+            select_6: "f32[4, 4]" = torch.ops.aten.select.int(w, 0, 6);  w = None
+            matmul_8: "f32[1, 3, 4]" = torch.ops.aten.matmul.default(mul_13, select_6);  select_6 = None
+            add_6: "f32[1, 3, 4]" = torch.ops.aten.add.Tensor(add_4, matmul_8);  matmul_8 = None
+            return (add_6, mul_1, cat, cat_1, transpose_2, div, softmax, matmul_4, reshape_3, add_4, mul_11, matmul_6, matmul_7, mul_13)
+
+Graph signature:
+    # inputs
+    x: USER_INPUT
+    w: USER_INPUT
+    c: USER_INPUT
+    s: USER_INPUT
+    mask: USER_INPUT
+
+    # outputs
+    add_6: USER_OUTPUT
+    mul_1: USER_OUTPUT
+    cat: USER_OUTPUT
+    cat_1: USER_OUTPUT
+    transpose_2: USER_OUTPUT
+    div: USER_OUTPUT
+    softmax: USER_OUTPUT
+    matmul_4: USER_OUTPUT
+    reshape_3: USER_OUTPUT
+    add_4: USER_OUTPUT
+    mul_11: USER_OUTPUT
+    matmul_6: USER_OUTPUT
+    matmul_7: USER_OUTPUT
+    mul_13: USER_OUTPUT
+
+Range constraints: {}

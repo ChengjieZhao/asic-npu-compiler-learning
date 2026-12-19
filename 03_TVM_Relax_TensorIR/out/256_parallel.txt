@@ -1,0 +1,21 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+# from tvm.tirx.layout import Axis
+
+@I.ir_module
+class Module:
+    @T.prim_func(s_tir=True)
+    def main(A: T.Buffer((256, 256), "float32"), B: T.Buffer((256, 256), "float32"), C: T.Buffer((256, 256), "float32")):
+        T.func_attr({"tirx.noalias": True})
+        # with T.sblock("root"):
+        for i_0 in T.parallel(32):
+            for j_0, i_1, k, j_1 in T.grid(32, 8, 256, 8):
+                with T.sblock("C"):
+                    v_i = T.axis.spatial(256, i_0 * 8 + i_1)
+                    v_j = T.axis.spatial(256, j_0 * 8 + j_1)
+                    v_k = T.axis.reduce(256, k)
+                    T.reads(A[v_i, v_k], B[v_k, v_j])
+                    T.writes(C[v_i, v_j])
+                    with T.init():
+                        C[v_i, v_j] = T.float32(0.0)
+                    C[v_i, v_j] = C[v_i, v_j] + A[v_i, v_k] * B[v_k, v_j]

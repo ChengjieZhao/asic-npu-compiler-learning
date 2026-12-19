@@ -1,0 +1,10 @@
+base (4, 4) PASS max_abs = 0
+split (4, 4) PASS max_abs = 0
+order (4, 4) PASS max_abs = 0
+tile (4, 4) PASS max_abs = 0
+parallel (4, 4) PASS max_abs = 0
+vector (4, 4) PASS max_abs = 0
+read (4, 4) PASS max_abs = 0
+at (4, 4) PASS max_abs = 0
+write (4, 4) PASS max_abs = 0
+reverse (4, 4) PASS max_abs = 0

@@ -1,0 +1,34 @@
+digraph G {
+graph [bgcolor="white",pad=0.25,nodesep=.25,ranksep=.28,label="03   从模型到 CPU   /   实线传递对象，虚线记录或校验",labelloc=t,fontname="Noto Sans CJK SC"]
+node [shape=box,style="filled,rounded",color="#247480",fillcolor="#e0f3ee",fontname="Noto Sans CJK SC",fontsize=12]
+edge [fontname="Noto Sans CJK SC",fontsize=10,color="#24516a"]
+model [label="作者  ·  Model.forward\nReLU(A @ B + bias)"]
+ref [label="独立参考\n普通循环、NumPy、PyTorch",fillcolor="#ffebca"]
+ep [label="PyTorch  ·  ExportedProgram\nexport.txt"]
+mod [label="TVM  ·  Relax 图\nrelax.txt"]
+leg [label="图调用三个底层函数\nlegal.txt"]
+pat [label="标注算子模式\npatterns.txt"]
+grp [label="图内分组\ngroup.txt"]
+f [label="一个 PrimFunc，三段循环\nfused.txt"]
+sch [label="改写乘法的列循环\nscheduled.txt"]
+exe [label="TVM 可执行对象 + CPU 指令",fillcolor="#d9e7ff"]
+asm [label="检查底层文本\ncpu.ll 与 cpu.s",fillcolor="#ffebca"]
+data [label="运行时传入 A、B、bias",fillcolor="#ffebca"]
+vm [label="VirtualMachine 调用 main",fillcolor="#d9e7ff"]
+result [label="核对 graph.log\nY[1,2] = 0，Y[1,1] = 3",fillcolor="#d9e7ff"]
+model -> ep [label="torch.export.export"]
+ep -> mod [label="from_exported_program"]
+mod -> leg [label="LegalizeOps"]
+leg -> pat [label="AnnotateTIROpPattern"]
+pat -> grp [label="FuseOps"]
+grp -> f [label="FuseTIR"]
+f -> sch [label="split + reorder"]
+sch -> exe [label="tvm.compile / LLVM"]
+exe -> asm [style=dashed,label="inspect_source"]
+exe -> vm
+data -> vm
+vm -> result
+ref -> result [style=dashed]
+{rank=same;exe;asm}
+{rank=same;ref;vm;data}
+}

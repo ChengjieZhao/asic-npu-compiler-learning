@@ -1,0 +1,9 @@
+C = np.zeros((4,4),dtype=int)
+for io in range(2):  # 模拟并行组，实际串行
+    for jo in range(2):
+        for ii in range(2):
+            i = 2*io + ii
+            for k in range(4):
+                for ji in range(2):  # 模拟向量的各通道
+                    j = 2*jo + ji
+                    C[i,j] += A[i,k]*B[k,j]

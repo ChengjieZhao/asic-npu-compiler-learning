@@ -1,0 +1,10 @@
+.venv/
+.cache/
+.work/
+__pycache__/
+*.pyc
+*.so
+*.o
+*.pt*
+*.safetensors
+*.tmp

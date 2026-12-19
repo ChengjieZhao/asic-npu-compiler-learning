@@ -1,0 +1,19 @@
+ExportedProgram:
+    class GraphModule(torch.nn.Module):
+        def forward(self, a: "f32[2, 3]", b: "f32[3, 4]", bias: "f32[4]"):
+            # File: /workspace/asic-npu-compiler-learning/03_TVM_Relax_TensorIR/graph.py:18 in forward, code: return torch.relu(A @ B + bias)  # 先乘后加再截负
+            matmul: "f32[2, 4]" = torch.ops.aten.matmul.default(a, b);  a = b = None
+            add: "f32[2, 4]" = torch.ops.aten.add.Tensor(matmul, bias);  matmul = bias = None
+            relu: "f32[2, 4]" = torch.ops.aten.relu.default(add);  add = None
+            return (relu,)
+
+Graph signature:
+    # inputs
+    a: USER_INPUT
+    b: USER_INPUT
+    bias: USER_INPUT
+
+    # outputs
+    relu: USER_OUTPUT
+
+Range constraints: {}

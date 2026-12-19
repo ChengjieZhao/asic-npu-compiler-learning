@@ -1,0 +1,14 @@
+C = np.zeros((4,4),dtype=int)
+L = np.empty_like(A)
+D = np.zeros_like(C)
+for io in range(2):  # 模拟并行组，实际串行
+    L[2*io:2*io+2] = A[2*io:2*io+2]
+    for jo in range(2):
+        for ii in range(2):
+            i = 2*io + ii
+            for k in range(4):
+                for ji in range(2):  # 模拟向量的各通道
+                    j = 2*jo + ji
+                    D[i,j] += L[i,k]*B[k,j]
+        u,v = 2*io,2*jo
+        C[u:u+2,v:v+2] = D[u:u+2,v:v+2]

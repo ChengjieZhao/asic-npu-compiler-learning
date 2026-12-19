@@ -1,0 +1,9 @@
+C = np.zeros((4,4),dtype=int)
+for io in range(2):
+    for jo in range(2):
+        for ii in range(2):
+            i = 2*io + ii
+            for k in range(4):
+                for ji in range(2):
+                    j = 2*jo + ji
+                    C[i,j] += A[i,k]*B[k,j]
